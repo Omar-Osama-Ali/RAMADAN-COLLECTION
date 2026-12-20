@@ -6,32 +6,43 @@ pre-filled **WhatsApp** message to **+20 109 419 4926**. No backend, no accounts
 Stack: React 18 · TypeScript · Vite · React Router (data router) · hand-written CSS design system · self-hosted fonts
 (Playfair Display, Montserrat, Cairo). No analytics, no third-party scripts, no cookies.
 
-## Run it
+## Install and run
 
 ```bash
-npm install
-npm run dev                     # local development
-VITE_SITE_URL=https://your-domain.com npm run build   # typecheck + build + prerender all pages → dist/
-npm run preview                 # (note: use a static server that serves folder index.html files; see below)
+npm install                     # Node 22+
+npm run dev                     # local development at http://localhost:5173
+npm run build                   # typecheck + client build + SSR build + prerender every page → dist/
+npm run serve:dist              # serve dist/ like GitHub Pages (http://localhost:4173/RAMADAN-COLLECTION/)
+npm run test:e2e                # browser tests against dist/ (needs: npm i -D playwright && npx playwright install chromium)
 ```
 
-`VITE_SITE_URL` **must be set for the real build.** It feeds canonical URLs, hreflang, Open Graph, the sitemap and
-`llms.txt`. Without it the build uses `https://ramadan-collection.example` and prints a warning.
+Two build-time variables (set in the deploy workflow, defaults are for a domain root):
 
-## Deploy
+| Variable | GitHub Pages value | Default | Used for |
+|---|---|---|---|
+| `VITE_BASE` | `/RAMADAN-COLLECTION/` | `/` | sub-folder the site is served from: asset URLs, router base, language links |
+| `VITE_SITE_URL` | `https://omar-osama-ali.github.io/RAMADAN-COLLECTION/` | `https://ramadan-collection.example` (build warns) | canonical URLs, hreflang, Open Graph, sitemap, `llms.txt` |
 
-`dist/` is plain static files (60 prerendered HTML pages, so crawlers and slow phones get full content, then React hydrates).
-Works on Netlify, Cloudflare Pages, Vercel, GitHub Pages, or any static host / nginx.
+Public files are always addressed through `asset()` (`src/lib/site.ts`); never write `"/products/..."` in code.
 
-* Unknown URLs are served `404.html` (custom 404 page). Netlify / Cloudflare Pages / GitHub Pages do this automatically; on nginx add `error_page 404 /404.html;`.
-* `dist/_headers` holds the security headers (CSP, HSTS, nosniff, frame-ancestors none, Permissions-Policy, caching). Netlify and Cloudflare Pages read it; on other hosts copy the values into the host's config.
-* Serve over HTTPS.
+## Deploy (GitHub Pages)
+
+Every push to `main` runs `.github/workflows/deploy.yml` (Node 22, `npm ci`, `npm run build` with the two variables above,
+upload `dist/`, deploy). In the repository: **Settings → Pages → Source: GitHub Actions**.
+
+Verify a deployment: Actions tab → latest run shows build + deploy green; then open
+`https://omar-osama-ali.github.io/RAMADAN-COLLECTION/`, a product page directly (`.../product/white-lantern`), the English site (`.../en/`),
+and an unknown URL (custom 404). Locally, `npm run build && npm run test:e2e` runs the same checks on the exact files that get published.
+
+Other static hosts work too (set `VITE_BASE=/` and `VITE_SITE_URL` to your domain). GitHub Pages cannot send response headers,
+so the content-security policy is also embedded as a `<meta>` tag by `scripts/prerender.mjs`; `dist/_headers` (HSTS, frame-ancestors, etc.)
+is only honoured by Netlify / Cloudflare Pages.
 
 ## Things the owner edits (no code, no rebuild)
 
 | What | File | Notes |
 |---|---|---|
-| Order-closing announcement | `public/config/announcement.json` | `visible`, Arabic/English text, `closesAt` (ISO date-time with offset, Cairo winter `+02:00`, or `null`). The bar hides itself once the time passes; the live countdown only appears when `closesAt` is set. |
+| Order-closing announcement | `public/config/announcement.json` (edit, commit, push: it is deployed with the site) | `visible`, Arabic/English text, `closesAt` (ISO date-time with offset, Cairo winter `+02:00`, or `null`). The bar hides itself once the time passes; the live countdown only appears when `closesAt` is set. |
 | Promotions block on the home page | `public/config/promotions.json` | Titles/text per language and `visible`. "Special offers" is hidden because no offer was announced. "New arrivals" fills itself from products flagged `isNew`. |
 
 After deploying, edit these two files directly on the host (or re-upload them) — they are fetched at runtime.

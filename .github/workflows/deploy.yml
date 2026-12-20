@@ -14,8 +14,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
@@ -23,8 +23,8 @@ jobs:
       - run: npm run build   # typecheck + client build + SSR build + prerender
         env:
           VITE_BASE: /RAMADAN-COLLECTION/
-          VITE_SITE_URL: https://omar-osama-ali.github.io/RAMADAN-COLLECTION
-      - uses: actions/upload-pages-artifact@v3
+          VITE_SITE_URL: https://omar-osama-ali.github.io/RAMADAN-COLLECTION/
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
   deploy:
@@ -35,4 +35,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

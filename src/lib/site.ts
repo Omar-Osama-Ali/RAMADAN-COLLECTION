@@ -4,7 +4,7 @@ export const SITE = {
   phoneDisplay: "+20 109 419 4926",
   phoneE164: "201094194926",
   /** Set VITE_SITE_URL at build time (e.g. VITE_SITE_URL=https://your-domain.com npm run build). */
-  url: (import.meta.env.VITE_SITE_URL as string | undefined) ?? "https://ramadan-collection.example",
+  url: ((import.meta.env.VITE_SITE_URL as string | undefined) ?? "https://ramadan-collection.example").replace(/\/+$/, ""),
   currency: "EGP",
 };
 /** Deploy sub-folder ("/" on a domain root). Public files must be addressed through asset(). */

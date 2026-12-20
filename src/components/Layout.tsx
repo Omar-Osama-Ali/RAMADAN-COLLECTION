@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useI18n, stripLang } from "../lib/i18n";
 import { useCart } from "../lib/cart";
-import { SITE, asset, waLink, telLink } from "../lib/site";
+import { SITE, asset, routerBase, waLink, telLink } from "../lib/site";
 import { generalMessage } from "../lib/whatsapp";
 import { money } from "../lib/text";
 import { searchProducts } from "../lib/search";
@@ -12,16 +12,19 @@ import { Logo } from "./Logo";
 import { Pic } from "./Media";
 import { PayNote } from "./PayNote";
 
+import announcementDefault from "../../public/config/announcement.json";
 /* ---------- announcement (editable at /config/announcement.json, no rebuild) ---------- */
 interface Ann { visible: boolean; text: { ar: string; en: string }; closesAt: string | null }
 export function AnnouncementBar() {
   const { lang, t } = useI18n();
-  const [ann, setAnn] = useState<Ann | null>(null);
-  const [now, setNow] = useState(() => Date.now());
+  // The committed config is baked in so the bar is part of the prerendered HTML (no layout shift); the live file still overrides it.
+  const [ann, setAnn] = useState<Ann | null>(announcementDefault as Ann);
+  const [now, setNow] = useState<number | null>(null); // time-dependent parts appear only after mount (keeps hydration identical)
   const [hidden, setHidden] = useState(false);
   useEffect(() => {
     let live = true;
     fetch(asset("config/announcement.json"), { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((j) => live && j && setAnn(j)).catch(() => {});
+    setNow(Date.now());
     try { if (sessionStorage.getItem("rc-ann-hidden") === "1") setHidden(true); } catch { /* ignore */ }
     const id = window.setInterval(() => setNow(Date.now()), 30000);
     return () => { live = false; window.clearInterval(id); };
@@ -29,20 +32,20 @@ export function AnnouncementBar() {
   if (!ann || !ann.visible || hidden) return null;
   const end = ann.closesAt ? Date.parse(ann.closesAt) : NaN;
   const hasEnd = Number.isFinite(end);
-  if (hasEnd && end <= now) return null;
+  if (hasEnd && now !== null && end <= now) return null;
   let when = "", left = "";
   if (hasEnd) {
     const loc = lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB";
     when = new Intl.DateTimeFormat(loc, { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit", timeZone: "Africa/Cairo" }).format(end);
-    const mins = Math.max(0, Math.floor((end - now) / 60000));
+    const mins = now === null ? -1 : Math.max(0, Math.floor((end - now) / 60000));
     const d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60), m = mins % 60;
-    left = [d ? `${d}${t.ann.d}` : "", d || h ? `${h}${t.ann.h}` : "", `${m}${t.ann.m}`].filter(Boolean).join(" ");
+    left = mins < 0 ? "" : [d ? `${d}${t.ann.d}` : "", d || h ? `${h}${t.ann.h}` : "", `${m}${t.ann.m}`].filter(Boolean).join(" ");
   }
   return (
     <div className="ann" role="region" aria-label={t.ann.closes}>
       <p>
         <span>{ann.text[lang]}</span>
-        {hasEnd && <strong> {t.ann.closes}: <time dateTime={ann.closesAt!}>{when}</time> · {t.ann.left}: <span className="num">{left}</span></strong>}
+        {hasEnd && <strong> {t.ann.closes}: <time dateTime={ann.closesAt!}>{when}</time> · {t.ann.left}: <span className="num" style={{ display: "inline-block", minWidth: "7ch" }}>{left}</span></strong>}
       </p>
       <button type="button" className="ann__x" aria-label={t.ann.dismiss} onClick={() => { setHidden(true); try { sessionStorage.setItem("rc-ann-hidden", "1"); } catch { /* ignore */ } }}><Icon name="close" size={16} /></button>
     </div>
@@ -92,7 +95,11 @@ export function Header() {
   const [search, setSearch] = useState(false);
   useEffect(() => setMenu(false), [loc.pathname]);
   const links: [string, string][] = [["/", t.nav.home], ["/shop", t.nav.shop], ["/#categories", t.nav.categories], ["/about", t.nav.about], ["/contact", t.nav.contact]];
-  const other = switchPath(loc.pathname) + loc.search;
+  // plain <a> (full reload in the other language) → must include the deploy sub-folder itself
+  // the query string is added after mount so the prerendered HTML and the first client render match
+  const [qs, setQs] = useState("");
+  useEffect(() => setQs(loc.search), [loc.search]);
+  const other = (routerBase ?? "") + switchPath(loc.pathname) + qs;
   const items = (cb?: () => void) => links.map(([to, label]) => (
     to.includes("#")
       ? <Link key={to} to={path("/") + "#categories"} onClick={cb} className="nav__a">{label}</Link>
@@ -236,8 +243,10 @@ export function Floating() {
   return (
     <>
       <div className="progress" ref={bar} role="progressbar" aria-label={t.ui.progress} aria-valuemin={0} aria-valuemax={100} aria-hidden="true"><i /></div>
+      <aside aria-label={t.hero.wa}>
       <a className="fab fab--wa" href={waLink(generalMessage(lang))} target="_blank" rel="noopener noreferrer" aria-label={t.hero.wa}><Icon name="wa" size={26} /></a>
       <button type="button" className={`fab fab--top${y > 600 ? " is-on" : ""}`} aria-label={t.ui.top} tabIndex={y > 600 ? 0 : -1} onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}><Icon name="up" size={20} /></button>
+      </aside>
     </>
   );
 }

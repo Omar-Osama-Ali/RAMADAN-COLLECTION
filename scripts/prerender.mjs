@@ -7,7 +7,11 @@ import { pathToFileURL } from "node:url";
 const root = path.resolve(import.meta.dirname, "..");
 const dist = path.join(root, "dist");
 const ssr = await import(pathToFileURL(path.join(root, "dist-ssr/entry-server.js")).href);
-const template = fs.readFileSync(path.join(dist, "index.html"), "utf8");
+// GitHub Pages cannot send response headers, so the content-security policy is also shipped as a <meta> tag
+// (production build only: the dev server needs inline scripts). Keep in sync with the _headers file below.
+const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'";
+const template = fs.readFileSync(path.join(dist, "index.html"), "utf8")
+  .replace("<head>", `<head>\n    <meta http-equiv="Content-Security-Policy" content="${CSP}" />\n    <meta name="referrer" content="strict-origin-when-cross-origin" />`);
 const SITE = ssr.siteUrl.replace(/\/$/, "");
 if (SITE.includes("ramadan-collection.example")) console.warn("\n⚠  VITE_SITE_URL is not set — canonical URLs / sitemap use the placeholder " + SITE + "\n");
 

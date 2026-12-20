@@ -385,3 +385,6 @@ html:lang(en) .cat__label strong { font-family: var(--f-display-en); font-size: 
 /* category tiles for portrait cover photos: choose the part of the photo that shows */
 .cat--drinkware .pic{object-position:50% 9%} .cat--winter .pic{object-position:50% 42%} .cat--home .pic{object-position:50% 55%}
 @media (min-width:900px){ .cat--other{grid-column:span 6} }
+
+/* contact card: grid children may shrink, long button labels wrap instead of overflowing at 320px */
+.contactcard > * { min-width: 0; } .contactcard .btn { max-width: 100%; white-space: normal; text-align: center; }

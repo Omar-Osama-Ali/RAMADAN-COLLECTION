@@ -114,7 +114,10 @@ export default function Shop() {
         <div>
           <p className="shop__count" role="status" aria-live="polite">{t.shop.results(f.result.length)}</p>
           {f.result.length ? (
+            <>
+            <h2 className="sr-only">{t.nav.shop}</h2>
             <div className="grid grid--shop">{f.result.map((p, i) => <ProductCard key={p.id} p={p} index={i} eager={i < 4} onQuick={qv.open} />)}</div>
+            </>
           ) : (
             <div className="empty"><Icon name="search" size={40} /><h2>{t.shop.none}</h2><p>{t.shop.noneText}</p><Button variant="outline" onClick={f.reset}>{t.shop.reset}</Button></div>
           )}
