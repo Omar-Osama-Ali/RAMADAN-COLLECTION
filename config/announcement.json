@@ -1,9 +1,0 @@
-{
-  "visible": true,
-  "text": {
-    "ar": "الأوردر مفتوح، وبيتقفل في الميعاد ده. الكميات محدودة والحجز بأسبقية الحجز.",
-    "en": "Orders are open and close at the time shown. Quantities are limited and reservations follow booking priority."
-  },
-  "closesAt": "2026-12-20T19:00:00+02:00",
-  "_help": "Edit this file (no rebuild needed). visible: true/false. closesAt: ISO date-time with offset (Cairo winter = +02:00), or null for no deadline. Once closesAt has passed the bar hides itself."
-}
