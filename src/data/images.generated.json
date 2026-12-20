@@ -437,5 +437,134 @@
    1179
   ],
   "color": "#74634e"
+ },
+ "crescent-gold-black": {
+  "w": 1179,
+  "h": 1013,
+  "widths": [
+   480,
+   960,
+   1179
+  ],
+  "color": "#837d7e"
+ },
+ "crescent-pink-wood": {
+  "w": 1179,
+  "h": 1041,
+  "widths": [
+   480,
+   960,
+   1179
+  ],
+  "color": "#9d836e"
+ },
+ "scarf-men-checkered": {
+  "w": 1179,
+  "h": 1554,
+  "widths": [
+   480,
+   960,
+   1179
+  ],
+  "color": "#615855"
+ },
+ "scarf-plain-beige": {
+  "w": 1179,
+  "h": 1541,
+  "widths": [
+   480,
+   960,
+   1179
+  ],
+  "color": "#a89790"
+ },
+ "scarf-women-checkered": {
+  "w": 1179,
+  "h": 1400,
+  "widths": [
+   480,
+   960,
+   1179
+  ],
+  "color": "#715f55"
+ },
+ "socks-cuff-neutral": {
+  "w": 1179,
+  "h": 1520,
+  "widths": [
+   480,
+   960,
+   1179
+  ],
+  "color": "#9b9083"
+ },
+ "socks-men-grey-black": {
+  "w": 1179,
+  "h": 1133,
+  "widths": [
+   480,
+   960,
+   1179
+  ],
+  "color": "#6d6453"
+ },
+ "tray-peanut-set-dimensions": {
+  "w": 1179,
+  "h": 1127,
+  "widths": [
+   480,
+   960,
+   1179
+  ],
+  "color": "#cdb8ab"
+ },
+ "tray-peanut-set-food": {
+  "w": 1179,
+  "h": 1042,
+  "widths": [
+   480,
+   960,
+   1179
+  ],
+  "color": "#bda087"
+ },
+ "tray-peanut-single": {
+  "w": 1046,
+  "h": 1600,
+  "widths": [
+   480,
+   960,
+   1046
+  ],
+  "color": "#aea495"
+ },
+ "tray-wavy-set-held": {
+  "w": 1179,
+  "h": 1501,
+  "widths": [
+   480,
+   960,
+   1179
+  ],
+  "color": "#705544"
+ },
+ "tray-wavy-set-nested": {
+  "w": 1124,
+  "h": 1499,
+  "widths": [
+   480,
+   960,
+   1124
+  ],
+  "color": "#a98d7a"
+ },
+ "tumbler-beige-hand": {
+  "w": 860,
+  "h": 1290,
+  "widths": [
+   480,
+   860
+  ],
+  "color": "#a09787"
  }
 }

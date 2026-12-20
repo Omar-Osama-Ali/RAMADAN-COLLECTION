@@ -40,6 +40,7 @@ After deploying, edit these two files directly on the host (or re-upload them) �
 
 All products live in `src/data/products.ts` (see **PRODUCT_DATA.md**). Photos: put originals in `assets-src/` and run
 `npm run images` (needs Python + Pillow) to create the WebP sizes and `src/data/images.generated.json`.
+A product whose price is not confirmed is set to `price: null` (shows "contact for price" + a WhatsApp inquiry, never enters the bag). Newer photos go in a folder under `assets-src/` with descriptive names (see PRODUCT_DATA.md).
 A product's availability can be `available`, `limited`, or `soldout`; only change it when the owner confirms.
 
 ## Customer journey
@@ -64,4 +65,5 @@ Product + Offer, BreadcrumbList, FAQPage), sitemap with hreflang, robots.txt, ll
 * Social media accounts, e-mail, address, opening hours — not published anywhere on the site.
 * "Ramadan Gifts" has no products yet, so the category is hidden until one is assigned to it.
 * One photo (`WA0055`, a star-and-crescent light string with an adapter) had its price message deleted in the chat, so it is **not** listed.
+* Second batch: tumbler brand/authenticity (photo shows "SMEG") and any heat-retention claim; which crescent-décor finishes are really sold; dimensions of the wavy-oval trays (rc-025); whether the socks' "الواحد" price is per pair.
 * The domain (`VITE_SITE_URL`).

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useState, type ReactNode } from "react";
-import { getProduct, type Product } from "../data/products";
+import { getProduct, hasPrice, type Product } from "../data/products";
 import type { Line } from "./whatsapp";
 
 export interface CartItem { id: string; qty: number; variation?: string }
@@ -35,7 +35,7 @@ function sanitize(raw: unknown): CartItem[] {
     const { id, qty, variation } = r as Record<string, unknown>;
     if (typeof id !== "string" || typeof qty !== "number") continue;
     const p = getProduct2(id);
-    if (!p || p.availability === "soldout") continue;
+    if (!p || p.availability === "soldout" || !hasPrice(p)) continue; // unpriced products can never be in the bag
     const v = typeof variation === "string" && p.variations?.some((x) => x.id === variation) ? variation : undefined;
     out.push({ id, qty: Math.max(1, Math.min(MAX_QTY, Math.floor(qty))), variation: v });
   }
@@ -83,6 +83,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [items, ready]);
 
   const add = useCallback((p: Product, qty: number, variation?: string) => {
+    if (!hasPrice(p)) return;
     dispatch({ type: "add", item: { id: p.id, qty, variation } });
     setPulse((n) => n + 1);
   }, []);
@@ -94,7 +95,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     return {
       items, lines,
       count: items.reduce((s, i) => s + i.qty, 0),
-      subtotal: lines.reduce((s, l) => s + l.product.price * l.qty, 0),
+      subtotal: lines.reduce((s, l) => s + (hasPrice(l.product) ? l.product.price * l.qty : 0), 0),
       add,
       setQty: (key, qty) => dispatch({ type: "qty", key, qty }),
       remove: (key) => dispatch({ type: "remove", key }),

@@ -4,12 +4,12 @@ import { routes } from "./routes";
 import { SeoCollector, headTags, type SeoData } from "./lib/seo";
 import { langFromPath } from "./lib/i18n";
 import { products } from "./data/products";
-import { SITE } from "./lib/site";
+import { SITE, routerBase } from "./lib/site";
 
-const handler = createStaticHandler(routes);
+const handler = createStaticHandler(routes, { basename: routerBase });
 
 export async function render(url: string) {
-  const ctx = await handler.query(new Request(new URL(url, "http://localhost").href));
+  const ctx = await handler.query(new Request(new URL((routerBase ?? "") + url, "http://localhost").href));
   if (ctx instanceof Response) throw new Error(`Unexpected redirect while prerendering ${url}`);
   const router = createStaticRouter(handler.dataRoutes, ctx);
   const collector: { data: SeoData | null } = { data: null };
@@ -25,4 +25,4 @@ export const siteUrl = SITE.url;
 export const staticPaths = ["/", "/shop", "/about", "/contact", "/privacy", "/terms", "/refund", "/checkout"];
 export const productPaths = products.map((p) => `/product/${p.slug}`);
 export const catalogUpdated = "2026-12-19";
-export const catalogForLlms = products.map((p) => ({ slug: p.slug, ar: p.name.ar, en: p.name.en, price: p.price, unit: p.priceUnit }));
+export const catalogForLlms = products.map((p) => ({ slug: p.slug, ar: p.name.ar, en: p.name.en, price: p.price ?? null, unit: p.priceUnit }));

@@ -7,6 +7,11 @@ export const SITE = {
   url: (import.meta.env.VITE_SITE_URL as string | undefined) ?? "https://ramadan-collection.example",
   currency: "EGP",
 };
+/** Deploy sub-folder ("/" on a domain root). Public files must be addressed through asset(). */
+export const BASE: string = import.meta.env.BASE_URL;
+export const asset = (p: string) => BASE + p.replace(/^\//, "");
+export const routerBase = BASE.replace(/\/$/, "") || undefined;
+
 export const waLink = (text?: string) =>
   `https://wa.me/${SITE.phoneE164}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
 export const telLink = `tel:+${SITE.phoneE164}`;

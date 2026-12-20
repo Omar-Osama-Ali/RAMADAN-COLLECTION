@@ -98,7 +98,7 @@ export default function Checkout() {
                   <div className="line__main">
                     <p className="line__name">{l(ln.product.name)}</p>
                     {v && <p className="line__var">{l(v.label)}</p>}
-                    <p className="price"><span className="price__n">{money(ln.product.price * ln.qty, lang)}</span> <span className="price__u">× {ln.qty}</span></p>
+                    <p className="price"><span className="price__n">{money((ln.product.price ?? 0) * ln.qty, lang)}</span> <span className="price__u">× {ln.qty}</span></p>
                     <div className="line__row"><Quantity value={ln.qty} onChange={(n) => c.setQty(key, n)} />
                       <button type="button" className="linkbtn" onClick={() => c.remove(key)}><Icon name="trash" size={16} />{t.cart.remove}</button></div>
                   </div>

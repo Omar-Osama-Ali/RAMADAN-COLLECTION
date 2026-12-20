@@ -35,10 +35,18 @@ def trim_black(im):
     return im
 
 manifest = {}
+# 1) original catalog photos: IMG-<date>-WA<nnnn>.jpg -> key p<nnnn>
+# 2) later additions live in assets-src/<batch>/<descriptive-name>.jpg -> key = file name (optional crops.json beside them)
+sources = []
 for f in sorted(SRC.glob("IMG-*-WA*.jpg")):
-    m = re.search(r"WA(\d+)", f.name)
-    key = "p" + m.group(1)
+    sources.append(("p" + re.search(r"WA(\d+)", f.name).group(1), f, None))
+for batch in sorted(p for p in SRC.iterdir() if p.is_dir()):
+    crops = json.loads((batch / "crops.json").read_text()) if (batch / "crops.json").exists() else {}
+    for f in sorted(batch.glob("*.jpg")):
+        sources.append((f.stem, f, crops.get(f.stem)))
+for key, f, box in sources:
     im = Image.open(f).convert("RGB")
+    if box: im = im.crop(tuple(box))
     im = trim_black(im)
     w, h = im.size
     base_w = min(w, MAX_W)

@@ -52,7 +52,7 @@ write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="htt
 write("robots.txt", `User-agent: *\nAllow: /\nDisallow: /checkout\nDisallow: /en/checkout\n\nSitemap: ${SITE}/sitemap.xml\n`);
 
 // ---- llms.txt ----
-const lines = ssr.catalogForLlms.map((p) => `- [${p.en} / ${p.ar}](${SITE}/en/product/${p.slug}): ${p.price} EGP${p.unit === "pair" ? " (for the pair)" : p.unit === "set" ? " (per set)" : p.unit === "piece" ? " (per candle)" : p.unit === "bag" ? " (per bag)" : ""}`);
+const lines = ssr.catalogForLlms.map((p) => `- [${p.en} / ${p.ar}](${SITE}/en/product/${p.slug}): ${p.price == null ? "price on request (contact the shop)" : p.price + " EGP"}${p.unit === "pair" ? " (for the pair)" : p.unit === "set" ? " (per set)" : p.unit === "piece" ? " (per candle)" : p.unit === "bag" ? " (per bag)" : ""}`);
 write("llms.txt", `# RAMADAN COLLECTION
 
 > Seasonal shop for Ramadan decorations, lanterns, decorative lighting, candles, incense burners and prayer accessories (Egypt). Arabic is the default language, English is available. Customers pick products on the site and send their order request on WhatsApp (+20 109 419 4926). Nothing is confirmed until the shop replies.

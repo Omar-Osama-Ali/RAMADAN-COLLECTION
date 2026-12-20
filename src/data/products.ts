@@ -13,6 +13,9 @@ export type CategoryId =
   | "incense"
   | "prayer"
   | "gifts"
+  | "home"
+  | "winter"
+  | "drinkware"
   | "other";
 export type Availability = "available" | "limited" | "soldout";
 export type PriceUnit = "item" | "pair" | "set" | "piece" | "bag" | "listed";
@@ -28,7 +31,9 @@ export interface Product {
   description: L10n;
   category: CategoryId;
   alsoIn?: CategoryId[];
-  price: number; // EGP, full-payment price as published by the seller
+  /** EGP, full-payment price as published by the seller. `null` = price not confirmed yet:
+   *  the site shows "contact for price", hides Add to Cart and offers a WhatsApp inquiry instead. */
+  price: number | null;
   priceUnit: PriceUnit;
   /** image keys (see images.generated.json); first = cover */
   images: string[];
@@ -44,7 +49,10 @@ export interface Product {
   keywords: string;
 }
 
-export const CATALOG_UPDATED = "2026-12-19";
+export const CATALOG_UPDATED = "2026-12-20";
+
+/** true when the seller has confirmed a selling price (never treat a missing price as 0). */
+export const hasPrice = (p: Product): p is Product & { price: number } => typeof p.price === "number" && p.price > 0;
 
 export interface ImgInfo {
   w: number;
@@ -69,6 +77,9 @@ export const categories: CategoryDef[] = [
   { id: "incense", name: { ar: "المباخر والبخور", en: "Incense Burners" }, blurb: { ar: "مباخر ومساكات وبخور", en: "Burners, tongs and incense" }, cover: "p0060" },
   { id: "prayer", name: { ar: "إكسسوارات الصلاة", en: "Prayer Accessories" }, blurb: { ar: "سبح بخرز وشرابات", en: "Bead strands with tassels" }, cover: "p0045" },
   { id: "gifts", name: { ar: "هدايا رمضان", en: "Ramadan Gifts" }, blurb: { ar: "قريباً", en: "Coming soon" }, cover: "p0073" },
+  { id: "home", name: { ar: "المنزل والتقديم", en: "Home & Serving" }, blurb: { ar: "سرافيس وإكسسوارات للتقديم", en: "Serving trays and table pieces" }, cover: "tray-peanut-set-food" },
+  { id: "winter", name: { ar: "إكسسوارات الشتاء", en: "Winter Accessories" }, blurb: { ar: "شرابات وكوفيات دافية", en: "Warm socks and scarves" }, cover: "socks-cuff-neutral" },
+  { id: "drinkware", name: { ar: "الأكواب", en: "Drinkware" }, blurb: { ar: "كوب للخروج بغطاء", en: "A cup with a lid, made to carry" }, cover: "tumbler-beige-hand" },
   { id: "other", name: { ar: "منتجات أخرى", en: "Other Products" }, blurb: { ar: "إكسسوارات منزلية موسمية", en: "Seasonal home accessories" }, cover: "p0040" },
 ];
 
@@ -286,6 +297,95 @@ const raw: Raw[] = [
     images: ["p0073", "p0074"],
     alt: [alt("طقم مبخرة نورتونا", "Nawwartona incense set"), alt("الطقم على الطبيعة", "The set, real photo")],
     keywords: "طقم مبخرة نورتونا ٣ قطع incense set nawwartona",
+  },
+  // ---- added 20 Dec 2026 (seller's WhatsApp group; prices from the seller's messages) ----
+  {
+    id: "rc-023", slug: "wooden-crescent-moon-table-decor", seq: 23,
+    name: alt("ديكور هلال خشبي", "Wooden crescent moon table décor"),
+    description: alt("ديكور خشبي بهلال بنقوش مفرغة وقوس بتصميم معماري، يتحط على الطاولة أو الرف. الصور بتعرض شكلين: هلال دهبي بقاعدة سودا، وهلال وردي مع الخشب الطبيعي. برجاء تأكيد الشكل المتاح على واتساب.", "A wooden tabletop piece with a cut-out crescent and an arched, architectural silhouette, for a table or shelf. The photos show two finishes: a golden crescent on a black base, and a pink crescent with natural wood. Please confirm on WhatsApp which one is available."),
+    category: "decorations", price: 265, priceUnit: "item", featured: true, isNew: true,
+    images: ["crescent-pink-wood", "crescent-gold-black"],
+    alt: [alt("ديكور هلال خشبي بهلال وردي على الطبيعة", "Wooden crescent décor with a pink crescent, real photo"), alt("ديكور هلال خشبي بهلال دهبي وقاعدة سودا عند نافذة", "Wooden crescent décor with a golden crescent on a black base, by a window")],
+    keywords: "هلال خشبي ديكور خشب رمضان طاولة وردي دهبي اسود wooden crescent moon decor table wood pink gold black",
+  },
+  {
+    id: "rc-024", slug: "wooden-serving-trays-set-large-small", seq: 24,
+    name: alt("طقم سرافيس خشب للتقديم — كبيرة وصغيرة", "Wooden serving tray set — large & small"),
+    description: alt("طقم سرافيس خشب بحواف منحنية وشكل طبيعي: واحدة كبيرة وواحدة صغيرة. مناسبة لتقديم الحلويات والسناكس. السعر للاتنين.", "A set of two wooden serving trays with softly curved edges and a natural wood look: one large, one small. Suitable for serving sweets and snacks. The price is for both trays."),
+    category: "home", price: 765, priceUnit: "set", featured: true, isNew: true,
+    images: ["tray-peanut-set-food", "tray-peanut-set-dimensions", "tray-peanut-single"],
+    alt: [alt("سرافيس خشب كبيرة وصغيرة بشرائح برتقال وبسكويت", "Large and small wooden serving trays with orange slices and a biscuit"), alt("أبعاد السرافيس الكبيرة والصغيرة", "Dimensions of the large and small trays"), alt("سرفيس خشب على الطبيعة", "Wooden serving tray, real photo")],
+    dimensions: alt("الكبيرة: ٢٩ × ١٠٫٥ × ١٫٥ سم — الصغيرة: ١٩ × ١٠٫٥ × ١٫٥ سم (حسب صورة المنتج)", "Large: 29 × 10.5 × 1.5 cm — Small: 19 × 10.5 × 1.5 cm (per the product photo)"),
+    keywords: "سرافيس سرفيس صينية صواني تقديم خشب طقم serving tray trays wooden set snacks sweets",
+  },
+  {
+    id: "rc-025", slug: "wooden-serving-trays-set-wavy-oval", seq: 25,
+    name: alt("طقم سرافيس خشب للتقديم — شكل تاني", "Wooden serving tray set — wavy oval design"),
+    description: alt("طقم سرافيس خشب بحواف متموجة وشكل بيضاوي: واحدة كبيرة وواحدة وسط، بتتحط جوه بعض. السعر للاتنين. الأبعاد لسه محتاجة تأكيد.", "A set of two wooden serving trays with wavy oval edges: one large, one medium, which nest inside each other. The price is for both trays. Dimensions still need confirmation."),
+    category: "home", price: 950, priceUnit: "set", featured: false, isNew: true,
+    images: ["tray-wavy-set-held", "tray-wavy-set-nested"],
+    alt: [alt("سرفيسان خشب بيضاويان بحواف متموجة", "Two wavy oval wooden serving trays"), alt("السرافيس جوه بعض على الطبيعة", "The trays nested together, real photo")],
+    keywords: "سرافيس سرفيس صينية صواني تقديم خشب شكل تاني بيضاوي طقم serving tray trays wooden oval wavy set",
+  },
+  {
+    id: "rc-026", slug: "mens-warm-winter-socks", seq: 26,
+    name: alt("شرابات رجالي دفاية", "Men’s warm winter socks"),
+    description: alt("شرابات رجالي دفاية بحاشية مضلعة، متاحة باللونين الرمادي والأسود. السعر للواحد.", "Warm men’s winter socks with a ribbed cuff, available in grey or black. The price is per item."),
+    category: "winter", price: 120, priceUnit: "item", featured: false, isNew: true,
+    images: ["socks-men-grey-black"],
+    alt: [alt("شرابات رجالي دفاية، الرمادي والأسود هما المتاحان", "Men’s warm socks; grey and black are the available colors")],
+    variationLabel: alt("اللون المتاح", "Available color"),
+    variations: [{ id: "grey", label: alt("رمادي", "Grey") }, { id: "black", label: alt("أسود", "Black") }],
+    keywords: "شرابات شراب جوارب رجالي دفاية شتوي رمادي اسود socks men warm winter grey black",
+  },
+  {
+    id: "rc-027", slug: "warm-fold-cuff-socks", seq: 27,
+    name: alt("شرابات دفاية بحاشية مطوية", "Warm fold-over cuff socks"),
+    description: alt("شرابات دفاية بحاشية مطوية بألوان هادية (بني وبيج وكريمي وأبيض وأسود كما في الصورة). اختيار اللون عشوائي من عندنا. السعر للواحد.", "Warm socks with a fold-over cuff in calm shades (brown, beige, cream, white and black in the photo). The color is chosen at random by the seller. The price is per item."),
+    category: "winter", price: 120, priceUnit: "item", featured: false, isNew: true,
+    images: ["socks-cuff-neutral"],
+    alt: [alt("شرابات دفاية بحاشية مطوية بألوان بني وبيج وكريمي وأبيض وأسود", "Warm fold-over cuff socks in brown, beige, cream, white and black")],
+    keywords: "شرابات شراب جوارب دفاية شتوي حريمي بني بيج كريمي socks warm winter cuff fold brown beige cream",
+  },
+  {
+    id: "rc-028", slug: "mens-checkered-scarf-black-grey", seq: 28,
+    name: alt("كوفية رجالي كاروهات رمادي وأسود", "Men’s checkered scarf — black & grey"),
+    description: alt("كوفية رجالي بنقشة كاروهات رمادي وأسود وأطراف بشرابات.", "A men’s scarf in a black and grey check with fringed ends."),
+    category: "winter", price: 310, priceUnit: "item", featured: false, isNew: true,
+    images: ["scarf-men-checkered"],
+    alt: [alt("كوفية رجالي كاروهات رمادي وأسود على الرقبة", "Men’s black and grey checkered scarf, worn")],
+    keywords: "كوفية كوفيه سكارف وشاح رجالي كاروهات رمادي اسود شتوي scarf men checkered check black grey winter",
+  },
+  {
+    id: "rc-029", slug: "womens-checkered-scarf-beige-brown", seq: 29,
+    name: alt("كوفيه حريمي كاروهات بيج وبني", "Women’s checkered scarf — beige & brown"),
+    description: alt("كوفيه حريمي بنقشة كاروهات بيج وبني على خلفية كريمي، بملمس وبري وأطراف بشرابات سميكة.", "A women’s scarf in a beige and brown check on a cream ground, with a fuzzy texture and thick fringed ends."),
+    category: "winter", price: 320, priceUnit: "item", featured: false, isNew: true,
+    images: ["scarf-women-checkered"],
+    alt: [alt("كوفيه حريمي كاروهات بيج وبني على الرقبة", "Women’s beige and brown checkered scarf, worn")],
+    keywords: "كوفية كوفيه سكارف وشاح حريمي كاروهات بيج بني كريمي شتوي scarf women checkered check beige brown cream winter",
+  },
+  {
+    id: "rc-030", slug: "plain-fringed-winter-scarf", seq: 30,
+    name: alt("كوفيه سادة بشرابات", "Plain fringed winter scarf"),
+    description: alt("كوفيه سادة بملمس وبري وأطراف بشرابات. الألوان المتاحة: بيج وأسود وأحمر وأزرق. الصورة بتعرض اللون البيج.", "A plain scarf with a fuzzy texture and fringed ends. Available colors: beige, black, red and blue. The photo shows beige."),
+    category: "winter", price: 260, priceUnit: "item", featured: false, isNew: true,
+    images: ["scarf-plain-beige"],
+    alt: [alt("كوفيه سادة بيج بشرابات", "Plain beige scarf with fringe")],
+    variationLabel: alt("اللون المتاح", "Available color"),
+    variations: [{ id: "beige", label: alt("بيج", "Beige") }, { id: "black", label: alt("أسود", "Black") }, { id: "red", label: alt("أحمر", "Red") }, { id: "blue", label: alt("أزرق", "Blue") }],
+    keywords: "كوفية كوفيه سكارف وشاح سادة بيج اسود احمر ازرق شتوي scarf plain beige black red blue winter fringe",
+  },
+  {
+    id: "rc-031", slug: "insulated-travel-tumbler-with-lid", seq: 31,
+    name: alt("كوب حراري بغطاء", "Insulated travel tumbler with lid"),
+    description: alt("كوب سفر قابل لإعادة الاستخدام بغطاء، مناسب لقهوتك أو شايك وقت التراويح. متاح باللونين البيج والأسود. الصورة بتعرض اللون البيج. مدة الاحتفاظ بالحرارة غير منشورة لحد ما تتأكد.", "A reusable travel tumbler with a lid, handy for taking your coffee or tea along at taraweeh. Available in beige or black; the photo shows beige. Heat-retention time is not published until confirmed."),
+    category: "drinkware", price: 485, priceUnit: "item", featured: false, isNew: true,
+    images: ["tumbler-beige-hand"],
+    alt: [alt("كوب حراري بيج بغطاء في اليد", "Beige travel tumbler with a lid, held in a hand")],
+    variationLabel: alt("اللون المتاح", "Available color"),
+    variations: [{ id: "beige", label: alt("بيج", "Beige") }, { id: "black", label: alt("أسود", "Black") }],
+    keywords: "كوب حراري ترمس قهوة شاي سفر تراويح غطاء بيج اسود tumbler insulated travel mug cup coffee tea thermos lid",
   },
 ];
 

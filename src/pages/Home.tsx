@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useI18n } from "../lib/i18n";
 import { useSeo } from "../lib/seo";
-import { SITE, waLink, telLink } from "../lib/site";
+import { SITE, asset, waLink, telLink } from "../lib/site";
 import { generalMessage } from "../lib/whatsapp";
 import { categories, inCategory, products, visibleCategories, type L10n } from "../data/products";
 import { ExtButton, LinkButton, Skeleton } from "../components/ui";
@@ -20,7 +20,7 @@ function Promotions() {
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     let live = true;
-    fetch("/config/promotions.json", { cache: "no-cache" }).then((r) => r.json()).then((j) => live && setBlocks(j.blocks)).catch(() => live && setFailed(true));
+    fetch(asset("config/promotions.json"), { cache: "no-cache" }).then((r) => r.json()).then((j) => live && setBlocks(j.blocks)).catch(() => live && setFailed(true));
     return () => { live = false; };
   }, []);
   const newOnes = products.filter((p) => p.isNew);
@@ -86,7 +86,7 @@ export default function Home() {
           </div>
           <div className="hero__art" aria-hidden="true">
             <svg className="hero__moon" viewBox="0 0 100 100"><path d="M64 8A42 42 0 1 0 92 66 34 34 0 0 1 64 8Z" /></svg>
-            <div className="arch"><img src="/hero-lanterns.webp" alt="" width="640" height="640" decoding="async" {...({ fetchpriority: "high" } as object)} /><span className="arch__glow" /></div>
+            <div className="arch"><img src={asset("hero-lanterns.webp")} alt="" width="640" height="640" decoding="async" {...({ fetchpriority: "high" } as object)} /><span className="arch__glow" /></div>
           </div>
         </div>
       </section>

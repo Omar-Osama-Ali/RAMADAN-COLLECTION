@@ -4,8 +4,9 @@ import { useI18n } from "../lib/i18n";
 import { useCart } from "../lib/cart";
 import { flyToCart } from "../lib/fly";
 import { money } from "../lib/text";
-import { getCategory, type Product } from "../data/products";
-import { Button, Icon, useToast } from "./ui";
+import { getCategory, hasPrice, type Product } from "../data/products";
+import { inquiryLink } from "../lib/whatsapp";
+import { Button, ExtButton, Icon, useToast } from "./ui";
 import { Pic, fitFor, coverSrc } from "./Media";
 
 export function StatusBadge({ s }: { s: Product["availability"] }) {
@@ -15,6 +16,7 @@ export function StatusBadge({ s }: { s: Product["availability"] }) {
 export function Price({ p, big }: { p: Product; big?: boolean }) {
   const { lang, t } = useI18n();
   const unit = t.unit[p.priceUnit];
+  if (!hasPrice(p)) return <p className={`price price--ask${big ? " price--big" : ""}`}><span className="price__n price__n--ask">{big ? t.product.contactPrice : t.product.contactShort}</span></p>;
   return (
     <p className={`price${big ? " price--big" : ""}`}>
       <span className="price__n">{money(p.price, lang)}</span>{unit && <span className="price__u">{unit}</span>}
@@ -23,11 +25,14 @@ export function Price({ p, big }: { p: Product; big?: boolean }) {
 }
 
 export function AddButton({ p, qty = 1, variation, onNeedVariation, block, size }: { p: Product; qty?: number; variation?: string; onNeedVariation?: () => void; block?: boolean; size?: "sm" | "md" | "lg" }) {
-  const { t, l } = useI18n();
+  const { t, l, lang } = useI18n();
   const cart = useCart();
   const toast = useToast();
   const ref = useRef<HTMLButtonElement>(null);
   const sold = p.availability === "soldout";
+  if (!hasPrice(p)) {
+    return <ExtButton variant="primary" icon="wa" block={block} size={size} href={inquiryLink(lang, p, variation)} target="_blank" rel="noopener noreferrer">{t.product.inquire}</ExtButton>;
+  }
   return (
     <Button ref={ref} variant="primary" icon="bag" block={block} size={size} disabled={sold} onClick={() => {
       if (p.variations && !variation) { onNeedVariation?.(); return; }
@@ -59,7 +64,7 @@ export function ProductCard({ p, index = 0, onQuick, eager }: { p: Product; inde
           {onQuick && <button type="button" className="iconbtn" aria-label={`${t.product.quickView}: ${l(p.name)}`} title={t.product.quickView}
             onClick={(e) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); onQuick(p, { x: r.left + r.width / 2, y: r.top + r.height / 2 }); }}><Icon name="search" size={18} /></button>}
         </div>
-        {p.variations ? (
+        {p.variations && hasPrice(p) ? (
           <Link className="btn btn--primary btn--sm btn--block" to={href} viewTransition><Icon name="bag" size={16} /><span>{t.product.add}</span></Link>
         ) : (
           <AddButton p={p} block size="sm" />

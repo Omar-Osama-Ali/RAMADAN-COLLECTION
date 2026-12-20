@@ -5,7 +5,7 @@ import { useSeo } from "../lib/seo";
 import { SITE } from "../lib/site";
 import { money } from "../lib/text";
 import { singleProductLink } from "../lib/whatsapp";
-import { getCategory, getProduct, imageInfo, products, type Product } from "../data/products";
+import { getCategory, getProduct, hasPrice, imageInfo, products, type Product } from "../data/products";
 import { Button, ExtButton, Icon, LinkButton, Quantity, useToast } from "../components/ui";
 import { Gallery } from "../components/Gallery";
 import { AddButton, Price, ProductCard, StatusBadge, VariationPicker } from "../components/ProductBits";
@@ -19,13 +19,14 @@ export function productSeo(p: Product, lang: "ar" | "en", path: (s: string) => s
   const cat = getCategory(p.category);
   return {
     title: `${p.name[lang]} | ${SITE.name}`,
-    description: `${p.description[lang]} ${money(p.price, lang)}.`.slice(0, 200),
+    description: (hasPrice(p) ? `${p.description[lang]} ${money(p.price, lang)}.` : p.description[lang]).slice(0, 200),
     path: `/product/${p.slug}`, lang, image: bigImg(p.images[0]), ogType: "product" as const,
     jsonLd: [
       { "@context": "https://schema.org", "@type": "Product", name: p.name[lang], description: p.description[lang], image: p.images.map(bigImg), sku: p.id, category: cat.name[lang],
         brand: { "@type": "Brand", name: SITE.name },
-        offers: { "@type": "Offer", url: `${SITE.url}${path(`/product/${p.slug}`)}`, priceCurrency: "EGP", price: p.price,
-          availability: p.availability === "soldout" ? "https://schema.org/SoldOut" : p.availability === "limited" ? "https://schema.org/LimitedAvailability" : "https://schema.org/InStock" } },
+        // offers (and therefore a price) only for products whose price the seller has confirmed
+        ...(hasPrice(p) ? { offers: { "@type": "Offer", url: `${SITE.url}${path(`/product/${p.slug}`)}`, priceCurrency: "EGP", price: p.price,
+          availability: p.availability === "soldout" ? "https://schema.org/SoldOut" : p.availability === "limited" ? "https://schema.org/LimitedAvailability" : "https://schema.org/InStock" } } : {}) },
       { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
         { "@type": "ListItem", position: 1, name: lang === "ar" ? "الرئيسية" : "Home", item: `${SITE.url}${path("/")}` },
         { "@type": "ListItem", position: 2, name: lang === "ar" ? "المتجر" : "Shop", item: `${SITE.url}${path("/shop")}` },
@@ -52,10 +53,11 @@ function Detail({ p }: { p: Product }) {
   const related = products.filter((x) => x.id !== p.id && x.category === p.category).slice(0, 4);
   const needVar = () => { setErr(true); document.querySelector(".vars")?.scrollIntoView({ block: "center", behavior: "smooth" }); };
   const href = path(`/product/${p.slug}`);
-  const waHref = p.variations && !variation ? "#" : singleProductLink(lang, p, qty, variation);
+  const priced = hasPrice(p);
+  const waHref = priced && p.variations && !variation ? "#" : singleProductLink(lang, p, qty, variation);
   const copy = async () => {
     const v = variation && p.variations?.find((x) => x.id === variation);
-    const text = [l(p.name), `${money(p.price, lang)} ${t.unit[p.priceUnit]}`.trim(), v ? l(v.label) : "", `${SITE.url}${href}`].filter(Boolean).join("\n");
+    const text = [l(p.name), hasPrice(p) ? `${money(p.price, lang)} ${t.unit[p.priceUnit]}`.trim() : t.product.contactShort, v ? l(v.label) : "", `${SITE.url}${href}`].filter(Boolean).join("\n");
     try { await navigator.clipboard.writeText(text); toast(t.product.copied, "copy"); } catch { toast(t.product.copyFail, "info"); }
   };
   return (
@@ -75,12 +77,12 @@ function Detail({ p }: { p: Product }) {
           {p.dimensions && <p className="pdp__dim"><strong>{t.product.dims}:</strong> {l(p.dimensions)}</p>}
           <VariationPicker p={p} value={variation} onChange={(v) => { setVariation(v); setErr(false); }} error={err} />
           <div className="pdp__buy">
-            <Quantity value={qty} onChange={setQty} />
+            {priced && <Quantity value={qty} onChange={setQty} />}
             <AddButton p={p} qty={qty} variation={variation} onNeedVariation={needVar} size="lg" />
           </div>
-          <ExtButton variant="outline" size="lg" block icon="wa" href={waHref} target="_blank" rel="noopener noreferrer"
-            onClick={(e) => { if (p.variations && !variation) { e.preventDefault(); needVar(); } }}>{t.product.order}</ExtButton>
-          <PayNote showLimited />
+          {priced && <ExtButton variant="outline" size="lg" block icon="wa" href={waHref} target="_blank" rel="noopener noreferrer"
+            onClick={(e) => { if (p.variations && !variation) { e.preventDefault(); needVar(); } }}>{t.product.order}</ExtButton>}
+          {priced ? <PayNote showLimited /> : <p className="vars__note">{t.pay.limited}</p>}
           <div className="pdp__tools">
             <Button variant="quiet" icon="copy" onClick={copy}>{t.product.copy}</Button>
             <LinkButton variant="quiet" to={path("/shop")} icon={lang === "ar" ? "arrow" : "left"}>{t.product.back}</LinkButton>
@@ -97,8 +99,8 @@ function Detail({ p }: { p: Product }) {
       <div className="stickybuy" role="region" aria-label={t.product.add}>
         <div><Price p={p} /></div>
         <AddButton p={p} qty={qty} variation={variation} onNeedVariation={needVar} />
-        <ExtButton variant="outline" icon="wa" href={waHref} target="_blank" rel="noopener noreferrer" aria-label={t.product.order}
-          onClick={(e) => { if (p.variations && !variation) { e.preventDefault(); needVar(); } }}>{t.ui.wa}</ExtButton>
+        {priced && <ExtButton variant="outline" icon="wa" href={waHref} target="_blank" rel="noopener noreferrer" aria-label={t.product.order}
+          onClick={(e) => { if (p.variations && !variation) { e.preventDefault(); needVar(); } }}>{t.ui.wa}</ExtButton>}
       </div>
     </div>
   );

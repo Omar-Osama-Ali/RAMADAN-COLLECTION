@@ -1,0 +1,5 @@
+{
+  "_note": "pixel boxes [left, top, right, bottom] applied before resizing; only used to remove overlaid marketing text / extra background",
+  "tray-peanut-set-food": [0, 110, 1179, 1152],
+  "tumbler-beige-hand": [100, 170, 960, 1460]
+}

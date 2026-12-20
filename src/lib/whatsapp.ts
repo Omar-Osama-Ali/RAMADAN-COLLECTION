@@ -1,6 +1,6 @@
 import { waLink } from "./site";
 import { money, num } from "./text";
-import type { Lang, Product } from "../data/products";
+import { hasPrice, type Lang, type Product } from "../data/products";
 
 export interface Line { product: Product; qty: number; variation?: string }
 export type Payment = "full" | "deposit";
@@ -14,7 +14,7 @@ const unitText = (p: Product, lang: Lang) => {
   }[lang][p.priceUnit];
   return u ? ` ${u}` : "";
 };
-export const subtotalOf = (lines: Line[]) => lines.reduce((s, l) => s + l.product.price * l.qty, 0);
+export const subtotalOf = (lines: Line[]) => lines.reduce((s, l) => s + (hasPrice(l.product) ? l.product.price * l.qty : 0), 0);
 
 export function orderMessage(lang: Lang, lines: Line[], payment: Payment, name?: string, notes?: string): string {
   const ar = lang === "ar";
@@ -28,7 +28,7 @@ export function orderMessage(lang: Lang, lines: Line[], payment: Payment, name?:
     out.push(`${i + 1}. ${nm}`);
     if (v) out.push(ar ? `   الاختيار: ${v}` : `   Option: ${v}`);
     out.push(ar ? `   الكمية: ${num(l.qty)}` : `   Quantity: ${num(l.qty)}`);
-    out.push((ar ? "   السعر: " : "   Price: ") + money(l.product.price, lang) + unitText(l.product, lang));
+    if (hasPrice(l.product)) out.push((ar ? "   السعر: " : "   Price: ") + money(l.product.price, lang) + unitText(l.product, lang));
   });
   out.push("");
   out.push((ar ? "إجمالي الطلب: " : "Order subtotal: ") + money(subtotalOf(lines), lang) + (ar ? " (على أساس الدفع الكامل)" : " (based on full payment)"));
@@ -43,7 +43,18 @@ export function orderMessage(lang: Lang, lines: Line[], payment: Payment, name?:
 }
 
 export const singleProductLink = (lang: Lang, p: Product, qty: number, variation?: string) =>
-  waLink(orderMessage(lang, [{ product: p, qty, variation }], "full"));
+  hasPrice(p) ? waLink(orderMessage(lang, [{ product: p, qty, variation }], "full")) : inquiryLink(lang, p, variation);
+
+/** Price / details inquiry for a product whose price is not published yet. */
+export function inquiryMessage(lang: Lang, p: Product, variation?: string): string {
+  const ar = lang === "ar";
+  const v = varLabel(p, variation, lang);
+  const nm = ar ? p.name.ar : `${p.name.en} (${p.name.ar})`;
+  return ar
+    ? ["أهلاً، محتاج أعرف تفاصيل وسعر المنتج ده:", "", `اسم المنتج: ${nm}`, ...(v ? [`الاختيار: ${v}`] : []), "", "ممكن تبعتولي السعر والألوان المتاحة؟", "", "شكراً."].join("\n")
+    : ["Hello, I would like the details and price of this product:", "", `Product: ${nm}`, ...(v ? [`Option: ${v}`] : []), "", "Could you send me the price and the available options?", "", "Thank you."].join("\n");
+}
+export const inquiryLink = (lang: Lang, p: Product, variation?: string) => waLink(inquiryMessage(lang, p, variation));
 
 export function customRequestMessage(lang: Lang, f: { name: string; description: string; extra?: string; image: boolean; customer?: string }) {
   const ar = lang === "ar";

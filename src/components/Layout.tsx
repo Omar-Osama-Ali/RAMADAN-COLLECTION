@@ -2,11 +2,11 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useI18n, stripLang } from "../lib/i18n";
 import { useCart } from "../lib/cart";
-import { SITE, waLink, telLink } from "../lib/site";
+import { SITE, asset, waLink, telLink } from "../lib/site";
 import { generalMessage } from "../lib/whatsapp";
 import { money } from "../lib/text";
 import { searchProducts } from "../lib/search";
-import { CATALOG_UPDATED, visibleCategories } from "../data/products";
+import { CATALOG_UPDATED, hasPrice, visibleCategories } from "../data/products";
 import { Button, ComboBox, Dialog, ExtButton, Icon, IconButton, LinkButton, Quantity, useToast, type Suggestion } from "./ui";
 import { Logo } from "./Logo";
 import { Pic } from "./Media";
@@ -21,7 +21,7 @@ export function AnnouncementBar() {
   const [hidden, setHidden] = useState(false);
   useEffect(() => {
     let live = true;
-    fetch("/config/announcement.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((j) => live && j && setAnn(j)).catch(() => {});
+    fetch(asset("config/announcement.json"), { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((j) => live && j && setAnn(j)).catch(() => {});
     try { if (sessionStorage.getItem("rc-ann-hidden") === "1") setHidden(true); } catch { /* ignore */ }
     const id = window.setInterval(() => setNow(Date.now()), 30000);
     return () => { live = false; window.clearInterval(id); };
@@ -73,7 +73,7 @@ function SearchDialog({ open, onClose }: { open: boolean; onClose: () => void })
   const { t, l, lang, path } = useI18n();
   const nav = useNavigate();
   const [q, setQ] = useState("");
-  const sugg: Suggestion[] = q.trim() ? searchProducts(q, lang).slice(0, 6).map((p) => ({ id: p.id, label: l(p.name), hint: money(p.price, lang), href: path(`/product/${p.slug}`), img: <span className="combo__thumb"><Pic k={p.images[0]} alt="" sizes="44px" /></span> })) : [];
+  const sugg: Suggestion[] = q.trim() ? searchProducts(q, lang).slice(0, 6).map((p) => ({ id: p.id, label: l(p.name), hint: hasPrice(p) ? money(p.price, lang) : t.product.contactShort, href: path(`/product/${p.slug}`), img: <span className="combo__thumb"><Pic k={p.images[0]} alt="" sizes="44px" /></span> })) : [];
   const go = (query: string) => { onClose(); nav(`${path("/shop")}${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ""}`); };
   return (
     <Dialog open={open} onClose={onClose} title={t.shop.searchLabel} variant="sheet">
@@ -152,7 +152,7 @@ export function CartDrawer() {
                     <div className="line__main">
                       <Link to={path(`/product/${ln.product.slug}`)} onClick={c.closeDrawer} className="line__name">{l(ln.product.name)}</Link>
                       {v && <p className="line__var">{l(v.label)}</p>}
-                      <p className="price"><span className="price__n">{money(ln.product.price, lang)}</span> <span className="price__u">{t.unit[ln.product.priceUnit]}</span></p>
+                      <p className="price"><span className="price__n">{money(ln.product.price ?? 0, lang)}</span> <span className="price__u">{t.unit[ln.product.priceUnit]}</span></p>
                       <div className="line__row">
                         <Quantity value={ln.qty} onChange={(n) => c.setQty(key, n)} />
                         <button type="button" className="linkbtn" onClick={() => { c.remove(key); toast(t.cart.removed, "trash"); }}><Icon name="trash" size={16} />{t.cart.remove}</button>

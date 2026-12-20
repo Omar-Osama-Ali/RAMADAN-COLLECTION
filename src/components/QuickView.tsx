@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useI18n } from "../lib/i18n";
-import { getCategory, type Product } from "../data/products";
+import { getCategory, hasPrice, type Product } from "../data/products";
 import { Dialog, ExtButton } from "./ui";
 import { Pic, fitFor } from "./Media";
 import { AddButton, Price, StatusBadge, VariationPicker } from "./ProductBits";
@@ -33,8 +33,8 @@ export function QuickViewHost({ state, shown, close }: ReturnType<typeof useQuic
             <VariationPicker p={p} value={variation} onChange={(v) => { setVariation(v); setErr(false); }} error={err} />
             <div className="qv__actions">
               <AddButton p={p} variation={variation} onNeedVariation={() => setErr(true)} />
-              <ExtButton variant="outline" icon="wa" href={p.variations && !variation ? "#" : singleProductLink(lang, p, 1, variation)} target="_blank" rel="noopener noreferrer"
-                onClick={(e) => { if (p.variations && !variation) { e.preventDefault(); setErr(true); } }}>{t.product.order}</ExtButton>
+              {hasPrice(p) && <ExtButton variant="outline" icon="wa" href={p.variations && !variation ? "#" : singleProductLink(lang, p, 1, variation)} target="_blank" rel="noopener noreferrer"
+                onClick={(e) => { if (p.variations && !variation) { e.preventDefault(); setErr(true); } }}>{t.product.order}</ExtButton>}
             </div>
             <Link className="arrowlink" to={path(`/product/${p.slug}`)} onClick={close}>{t.product.details}<span aria-hidden="true" className="arrowlink__a">→</span></Link>
           </div>

@@ -45,6 +45,7 @@ export const ar = {
     gallery: "معرض صور المنتج", thumb: (i: number) => `عرض الصورة ${i}`, prev: "الصورة السابقة", next: "الصورة التالية",
     related: "منتجات من نفس القسم", payTitle: "الدفع", back: "العودة للمتجر", notFound: "المنتج غير موجود",
     share: "رابط المنتج", total: "الإجمالي",
+    contactPrice: "السعر متاح عند التواصل معنا.", contactShort: "تواصل لمعرفة السعر", inquire: "اسأل عن السعر على واتساب",
   },
   pay: {
     note: "الأسعار المعروضة على أساس الدفع الكامل، وفي حالة دفع عربون ممكن يختلف السعر بشكل بسيط. برجاء التواصل لتأكيد السعر.",
@@ -168,6 +169,7 @@ export const en: Strings = {
     gallery: "Product gallery", thumb: (i: number) => `Show image ${i}`, prev: "Previous image", next: "Next image",
     related: "More from this category", payTitle: "Payment", back: "Back to shop", notFound: "Product not found",
     share: "Product link", total: "Total",
+    contactPrice: "Contact us for the current price.", contactShort: "Contact for price", inquire: "Ask about the price on WhatsApp",
   },
   pay: {
     note: "Published prices are based on full payment. Deposit orders may have a slightly different price. Please contact us for confirmation.",

@@ -5,7 +5,7 @@ import { useSeo } from "../lib/seo";
 import { SITE } from "../lib/site";
 import { money, normalize } from "../lib/text";
 import { searchProducts } from "../lib/search";
-import { products, inCategory, visibleCategories, type Availability, type CategoryId } from "../data/products";
+import { products, inCategory, visibleCategories, hasPrice, type Availability, type CategoryId } from "../data/products";
 import { Button, ComboBox, Dialog, Dropdown, Icon, type Suggestion } from "../components/ui";
 import { Pic } from "../components/Media";
 import { ProductCard } from "../components/ProductBits";
@@ -15,7 +15,7 @@ import { PayNote } from "../components/PayNote";
 
 type Sort = "featured" | "newest" | "low" | "high";
 const AVS: Availability[] = ["available", "limited", "soldout"];
-const prices = products.map((p) => p.price);
+const prices = products.flatMap((p) => (hasPrice(p) ? [p.price] : []));
 const PMIN = Math.min(...prices), PMAX = Math.max(...prices);
 
 function useFilters() {
@@ -40,11 +40,11 @@ function useFilters() {
   const result = useMemo(() => {
     let list = q.trim() ? searchProducts(q) : [...products];
     if (cat) list = list.filter((p) => inCategory(p, cat));
-    if (min != null && !Number.isNaN(min) && !badRange) list = list.filter((p) => p.price >= min);
-    if (max != null && !Number.isNaN(max) && !badRange) list = list.filter((p) => p.price <= max);
+    if (min != null && !Number.isNaN(min) && !badRange) list = list.filter((p) => hasPrice(p) && p.price >= min);
+    if (max != null && !Number.isNaN(max) && !badRange) list = list.filter((p) => hasPrice(p) && p.price <= max);
     if (av.length) list = list.filter((p) => av.includes(p.availability));
     if (onlyNew) list = list.filter((p) => p.isNew);
-    const by = { featured: (a: typeof list[0], b: typeof list[0]) => Number(b.featured) - Number(a.featured) || b.seq - a.seq, newest: (a: typeof list[0], b: typeof list[0]) => b.seq - a.seq, low: (a: typeof list[0], b: typeof list[0]) => a.price - b.price, high: (a: typeof list[0], b: typeof list[0]) => b.price - a.price }[sort];
+    const by = { featured: (a: typeof list[0], b: typeof list[0]) => Number(b.featured) - Number(a.featured) || b.seq - a.seq, newest: (a: typeof list[0], b: typeof list[0]) => b.seq - a.seq, low: (a: typeof list[0], b: typeof list[0]) => (a.price ?? Infinity) - (b.price ?? Infinity) || 0, high: (a: typeof list[0], b: typeof list[0]) => (b.price ?? -1) - (a.price ?? -1) }[sort];
     // keep search relevance when sorting by "featured" with a query
     return q.trim() && sort === "featured" ? list : list.sort(by);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -96,7 +96,7 @@ export default function Shop() {
     title: t.seo.shopT, description: t.seo.shopD, path: "/shop", lang,
     jsonLd: [{ "@context": "https://schema.org", "@type": "CollectionPage", name: t.shop.title, url: `${SITE.url}${path("/shop")}`, inLanguage: lang }],
   });
-  const sugg: Suggestion[] = f.q.trim() ? searchProducts(f.q).slice(0, 5).map((p) => ({ id: p.id, label: l(p.name), hint: money(p.price, lang), img: <span className="combo__thumb"><Pic k={p.images[0]} alt="" sizes="44px" /></span> })) : [];
+  const sugg: Suggestion[] = f.q.trim() ? searchProducts(f.q).slice(0, 5).map((p) => ({ id: p.id, label: l(p.name), hint: hasPrice(p) ? money(p.price, lang) : t.product.contactShort, img: <span className="combo__thumb"><Pic k={p.images[0]} alt="" sizes="44px" /></span> })) : [];
   const sortOpts = [{ value: "featured" as Sort, label: t.shop.sortFeatured }, { value: "newest" as Sort, label: t.shop.sortNewest }, { value: "low" as Sort, label: t.shop.sortLow }, { value: "high" as Sort, label: t.shop.sortHigh }];
   const heading = f.cat ? l(visibleCategories().find((c) => c.id === f.cat)?.name ?? { ar: t.shop.title, en: t.shop.title }) : t.shop.title;
   void normalize;
