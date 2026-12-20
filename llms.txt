@@ -1,0 +1,42 @@
+# RAMADAN COLLECTION
+
+> Seasonal shop for Ramadan decorations, lanterns, decorative lighting, candles, incense burners and prayer accessories (Egypt). Arabic is the default language, English is available. Customers pick products on the site and send their order request on WhatsApp (+20 109 419 4926). Nothing is confirmed until the shop replies.
+
+## Key facts
+- Currency: Egyptian pounds (EGP). Published prices are based on full payment; deposit orders may have a slightly different price, so the shop must confirm the price.
+- Quantities of each product are limited. Reservations are confirmed according to booking priority.
+- The shop also takes requests for products outside the catalog (for example prayer mats and abayas) and prices them on request.
+- No delivery details, ratings, reviews or business address are published.
+- Catalog last updated: 2026-12-19
+
+## Pages
+- [Home (Arabic)](https://ramadan-collection.example/): overview
+- [Home (English)](https://ramadan-collection.example/en): overview
+- [Shop](https://ramadan-collection.example/shop) / [Shop (English)](https://ramadan-collection.example/en/shop): full catalog with search, filters and sorting
+- [About](https://ramadan-collection.example/about) / [About (English)](https://ramadan-collection.example/en/about)
+- [Contact and FAQ](https://ramadan-collection.example/contact) / [Contact (English)](https://ramadan-collection.example/en/contact)
+- [Privacy](https://ramadan-collection.example/privacy), [Terms](https://ramadan-collection.example/terms), [Refunds](https://ramadan-collection.example/refund)
+
+## Products
+- [Black “Ramadan Kareem” calligraphy stand / ديكور «رمضان كريم» أسود بقاعدة](https://ramadan-collection.example/en/product/ramadan-kareem-calligraphy-stand): 290 EGP
+- [“Nawwartona” tissue box / علبة مناديل «نورتونا»](https://ramadan-collection.example/en/product/nawwartona-tissue-box): 220 EGP
+- [Ramadan day counter / عدّاد أيام رمضان](https://ramadan-collection.example/en/product/ramadan-day-counter): 265 EGP
+- [Hanging crescent & star with tassels / هلال ونجمة للتعليق بشرابات](https://ramadan-collection.example/en/product/hanging-crescent-and-star): 550 EGP (for the pair)
+- [Small street-lamp style table lamp / أباجورة صغيرة بتصميم عمود الإنارة](https://ramadan-collection.example/en/product/street-lamp-style-table-lamp): 265 EGP
+- [Small scalloped-shade table lamp / أباجورة صغيرة بغطاء بتلات](https://ramadan-collection.example/en/product/scalloped-shade-table-lamp): 265 EGP
+- [White lantern / فانوس أبيض](https://ramadan-collection.example/en/product/white-lantern): 245 EGP
+- [Mixed tower incense — bag of 180 / بخور أبراج مشكّل — كيس ١٨٠ قطعة](https://ramadan-collection.example/en/product/mixed-tower-incense-180): 265 EGP (per bag)
+- [LED string lights 3 m — lanterns / فرع ليد ٣ متر — فوانيس](https://ramadan-collection.example/en/product/led-lantern-string-lights-3m): 415 EGP
+- [LED string lights 3 m — stars & balls / فرع ليد ٣ متر — نجوم وكرات](https://ramadan-collection.example/en/product/led-star-ball-string-lights-3m): 350 EGP
+- [LED branch with crescents & stars / فرع ليد بهلال ونجوم](https://ramadan-collection.example/en/product/led-branch-crescents-and-stars): 400 EGP
+- [LED crescent & star wire lights / هلال ونجمة ليد للتعليق](https://ramadan-collection.example/en/product/led-crescent-and-star-wire-lights): 550 EGP (for the pair)
+- [LED candle with crescent or star top / شمعة ليد بهلال أو نجمة](https://ramadan-collection.example/en/product/led-candle-crescent-star-top): 125 EGP (per candle)
+- [Gold & white bead strand with tassels / سبحة خرز ذهبي وأبيض بشرابات](https://ramadan-collection.example/en/product/gold-and-white-bead-strand): 220 EGP
+- [White bead strand with tassels / سبحة بيضاء بشرابات](https://ramadan-collection.example/en/product/white-bead-strand): 200 EGP
+- [LED string lights 2 m — black lanterns / فرع ليد ٢ متر — فوانيس سوداء](https://ramadan-collection.example/en/product/led-black-lantern-string-lights-2m): 375 EGP
+- [Gold “Ramadan” tabletop sign / ديكور «Ramadan» ذهبي بقاعدة](https://ramadan-collection.example/en/product/gold-ramadan-tabletop-sign): 250 EGP
+- [Incense burner with golden dome + tongs / مبخرة بغطاء ذهبي + مساكة](https://ramadan-collection.example/en/product/incense-burner-with-tongs): 500 EGP (per set)
+- [Wood incense burner (second design) + tongs / مبخرة خشب (شكل تاني) + مساكة](https://ramadan-collection.example/en/product/wood-incense-burner-with-tongs): 550 EGP (per set)
+- [Crescent incense burner + tongs / مبخرة هلال + مساكة](https://ramadan-collection.example/en/product/crescent-incense-burner-with-tongs): 350 EGP (per set)
+- [3-piece minaret décor set / طقم ديكور ٣ قطع بتصميم المآذن](https://ramadan-collection.example/en/product/minaret-decor-set-3-pieces): 375 EGP (per set)
+- [“Nawwartona” incense set — 3 pieces / طقم مبخرة «نورتونا» ٣ قطع](https://ramadan-collection.example/en/product/nawwartona-incense-set-3-pieces): 1105 EGP (per set)

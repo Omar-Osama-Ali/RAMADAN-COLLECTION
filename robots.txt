@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /checkout
+Disallow: /en/checkout
+
+Sitemap: https://ramadan-collection.example/sitemap.xml
