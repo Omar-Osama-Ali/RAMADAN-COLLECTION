@@ -13,7 +13,9 @@ npm install                     # Node 22+
 npm run dev                     # local development at http://localhost:5173
 npm run build                   # typecheck + client build + SSR build + prerender every page → dist/
 npm run serve:dist              # serve dist/ like GitHub Pages (http://localhost:4173/RAMADAN-COLLECTION/)
-npm run test:e2e                # browser tests against dist/ (needs: npm i -D playwright && npx playwright install chromium)
+npm run test:install            # once per machine: downloads Chromium for the pinned Playwright
+npm run test:e2e                # 69 browser checks against dist/ (build first)
+npm run verify                  # build + test:e2e
 ```
 
 Two build-time variables (set in the deploy workflow, defaults are for a domain root):

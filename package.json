@@ -13,7 +13,9 @@
     "preview": "vite preview",
     "images": "python3 scripts/process-images.py",
     "test:e2e": "node tests/e2e.mjs",
-    "serve:dist": "node tests/serve.mjs"
+    "serve:dist": "node tests/serve.mjs",
+    "test:install": "playwright install chromium",
+    "verify": "npm run build && npm run test:e2e"
   },
   "dependencies": {
     "@fontsource-variable/cairo": "^5.3.1",
@@ -28,6 +30,7 @@
     "@types/react": "^18.3.33",
     "@types/react-dom": "^18.3.7",
     "@vitejs/plugin-react": "^6.3.1",
+    "playwright": "1.63.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.4"
   }

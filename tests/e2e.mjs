@@ -1,9 +1,8 @@
 // End-to-end checks against the production build (dist/) served like GitHub Pages.
 //   npm run build   (with VITE_BASE=/RAMADAN-COLLECTION/)   then   npm run test:e2e
-// Needs Playwright:  npm i -D playwright && npx playwright install chromium
-import { createRequire } from "node:module"; import fs from "node:fs"; import path from "node:path";
+// First time on a machine:  npm ci && npm run test:install   (downloads Chromium for the pinned Playwright)
+import { chromium } from "playwright"; import fs from "node:fs"; import path from "node:path";
 import { serve } from "./serve.mjs";
-const { chromium } = createRequire(import.meta.url)("playwright");
 const BASE = "/RAMADAN-COLLECTION", ORIGIN = "http://localhost:4173", S = ORIGIN + BASE;
 const dist = path.resolve(import.meta.dirname, "../dist");
 const server = await serve(); const browser = await chromium.launch();
@@ -132,6 +131,43 @@ const go = async (p, u) => { await p.goto(S + u); await p.waitForTimeout(450); }
     for (const pre of ["", "/en"]) for (const r of routes) { await p.goto(S + pre + r); await p.waitForTimeout(150); const o = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); const wide = await p.evaluate(() => [...document.querySelectorAll("img,.card,.pdp__grid")].filter((e) => e.getBoundingClientRect().right > innerWidth + 8 && !e.closest(".hero")).length); if (o > 0 || wide) bad.push(`${w}${pre}${r}(${o}/${wide})`); }
     await p.context().close(); }
   ok(!bad.length, "no horizontal overflow at 11 widths (320…1920) × 9 routes × 2 languages", bad.slice(0, 5).join(" "));
+}
+// ---------- 9. every product: PDP, price consistency (llms.txt = data = page = JSON-LD), images ----------
+{
+  const llms = fs.readFileSync(path.join(dist, "llms.txt"), "utf8");
+  const prods = [...llms.matchAll(/\/en\/product\/([a-z0-9-]+)\)\: (?:(\d+) EGP|price on request)/g)].map((m) => ({ slug: m[1], price: m[2] ? Number(m[2]) : null }));
+  ok(prods.length === 31, "catalog has 31 products with unique slugs", `${prods.length}/${new Set(prods.map((x) => x.slug)).size}`);
+  const p = await newPage(1280, 900); const bad = [];
+  for (const pre of ["", "/en"]) for (const pr of prods) { await p.goto(`${S}${pre}/product/${pr.slug}`); await p.waitForLoadState("load");
+    const info = await p.evaluate(() => ({ h1: document.querySelectorAll("h1").length, price: document.querySelector(".pdp__info .price__n")?.textContent || "", imgs: [...document.querySelectorAll(".gal img")].map((i) => i.complete && i.naturalWidth > 0), ld: [...document.querySelectorAll('script[type="application/ld+json"]')].map((x) => x.textContent).join(" "), buy: !!document.querySelector(".pdp__buy .btn--primary"), alts: [...document.querySelectorAll(".gal__slide img")].every((i) => i.alt.trim().length > 3) }));
+    const shown = Number(info.price.replace(/[^\d]/g, "")); const m = info.ld.match(/"price":(\d+)/);
+    if (info.h1 !== 1 || !info.imgs.length || !info.imgs[0] || !info.alts || !info.buy || (pr.price !== null && (shown !== pr.price || !m || Number(m[1]) !== pr.price))) bad.push(`${pre}/${pr.slug} ${JSON.stringify({ h1: info.h1, shown, ld: m?.[1], want: pr.price, imgs: info.imgs.length })}`); }
+  ok(!bad.length, "all 31 product pages × 2 languages: one h1, main image decodes (others are lazy), alt text, buy button, price = llms.txt = JSON-LD", bad.slice(0, 3).join(" ; "));
+  // images referenced by the generated HTML exist and are not oversized
+  const refs = new Set(); (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else if (e.name.endsWith(".html")) for (const m of fs.readFileSync(f, "utf8").matchAll(/\/RAMADAN-COLLECTION\/(products\/[^"\s,]+\.webp)/g)) refs.add(m[1]); } })(dist);
+  const missing = [...refs].filter((r) => !fs.existsSync(path.join(dist, r))); const big = [...refs].filter((r) => fs.existsSync(path.join(dist, r)) && fs.statSync(path.join(dist, r)).size > 400_000);
+  ok(refs.size > 60 && !missing.length, `${refs.size} product image URLs in the HTML all exist`, missing.slice(0, 3).join(","));
+  ok(!big.length, "no product image over 400 KB", big.slice(0, 3).join(","));
+  const prodHtml = fs.readFileSync(path.join(dist, "product/insulated-travel-tumbler-with-lid/index.html"), "utf8");
+  ok(!/smeg|SMEG|6-8|5-6|بيئة|ساعات/i.test(prodHtml.replace(/<img[^>]*>/g, "")), "tumbler page makes no brand-authenticity or heat-retention claim");
+  await p.context().close();
+}
+// ---------- 10. availability filter, quick view, custom request, cart drawer, reduced motion, fonts ----------
+{
+  const p = await newPage(); await go(p, "/shop?av=soldout"); ok(await cards(p).count() === 0, "availability filter: sold out → 0 (empty state shown)");
+  await go(p, "/shop?av=limited"); ok(await cards(p).count() === 31, "availability filter: limited → 31");
+  await p.locator(".card .iconbtn").first().click(); await p.waitForTimeout(500); ok(await p.locator("dialog[open]").count() === 1, "quick view opens"); await p.keyboard.press("Escape"); await p.waitForTimeout(400); ok(await p.locator("dialog[open]").count() === 0, "quick view closes with Escape");
+  ok(await p.evaluate(async () => { await document.fonts.ready; return document.fonts.check("16px Cairo") && [...document.fonts].some((f) => /Cairo/.test(f.family) && f.status === "loaded"); }), "Cairo (Arabic) font loaded from the site");
+  await go(p, "/"); await p.locator(".fab--wa").waitFor(); ok((await p.locator(".fab--wa").getAttribute("href")).startsWith("https://wa.me/201094194926"), "floating WhatsApp button → 201094194926");
+  const wa = await p.evaluate(() => [...document.querySelectorAll('a[href*="wa.me"]')].map((a) => a.getAttribute("href"))); ok(wa.length > 2 && wa.every((h) => /^https:\/\/wa\.me\/201094194926(\?text=.+)?$/.test(h)), `every WhatsApp link on home (${wa.length}) uses the official number`);
+  await go(p, "/contact"); const wa2 = await p.evaluate(() => [...document.querySelectorAll('a[href*="wa.me"]')].map((a) => a.getAttribute("href"))); ok(wa2.length > 1 && wa2.every((h) => h.startsWith("https://wa.me/201094194926")), "contact page WhatsApp links");
+  const cr = await p.locator("a[href*='wa.me'], button").filter({ hasText: /منتج|طلب مخصص|اطلب/ }).count(); ok(cr > 0, "custom product request entry point exists");
+  const q = await newPage(); await q.emulateMedia({ reducedMotion: "reduce" }); await go(q, "/shop");
+  const motion = await q.evaluate(() => [...document.querySelectorAll(".btn,.card,.card__media,.ann")].map((e) => getComputedStyle(e)).filter((c) => parseFloat(c.transitionDuration) > 0.1 || parseFloat(c.animationDuration) > 0.1).length); ok(motion === 0, "prefers-reduced-motion removes transitions/animations on buttons and cards", String(motion));
+  const cartPage = await newPage(); await go(cartPage, "/product/white-lantern"); await cartPage.locator(".pdp__buy .btn--primary").click(); await cartPage.waitForTimeout(600);
+  const open = await cartPage.locator("dialog[open]").count(); ok(open === 1 || (await cartPage.evaluate(() => localStorage.getItem("rc-cart-v1"))) !== null, "cart drawer / bag updates after add");
+  await cartPage.evaluate(() => localStorage.setItem("rc-cart-v1", JSON.stringify([{ id: "rc-999", qty: 1 }, { id: "rc-001", qty: -5 }, { id: "rc-001", qty: 99999 }, "junk", { id: "rc-001", qty: 2 }]))); await cartPage.reload(); await cartPage.waitForTimeout(500);
+  const saved = JSON.parse(await cartPage.evaluate(() => localStorage.getItem("rc-cart-v1") || "[]")); ok(saved.every((x) => x.id === "rc-001" && x.qty >= 1 && x.qty <= 99), "corrupt saved cart is sanitised (unknown id, negative / huge qty, junk)", JSON.stringify(saved));
 }
 // ---------- 8. announcement bar follows the live config ----------
 {
