@@ -31,14 +31,16 @@ const go = async (p, u) => { await p.goto(S + u); await p.waitForTimeout(450); }
 // ---------- 2. static audit of the generated HTML ----------
 {
   const files = []; (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else if (e.name.endsWith(".html")) files.push(f); } })(dist);
-  let rootAbs = 0, broken = [], h1 = [], noalt = 0, canon = [];
+  let rootAbs = 0, broken = [], h1 = [], noalt = 0, canon = [], nocredit = [];
   for (const f of files) { const h = fs.readFileSync(f, "utf8"); const is404 = f.endsWith("404.html");
     for (const m of h.matchAll(/(?:href|src)="(\/[^"]*)"/g)) if (!m[1].startsWith(BASE)) rootAbs++;
     if (!is404) for (const m of h.matchAll(/<a [^>]*href="(\/RAMADAN-COLLECTION[^"#?]*)/g)) { const p = m[1].slice(BASE.length); const t = path.join(dist, p, path.extname(p) ? "" : "index.html"); if (!fs.existsSync(t)) broken.push(m[1]); }
     if (!is404 && (h.match(/<h1[ >]/g) || []).length !== 1) h1.push(f);
     for (const m of h.matchAll(/<img [^>]*>/g)) if (!/\balt="/.test(m[0])) noalt++;
+    if (!/<a href="https:\/\/omar-osama-ali\.github\.io\/" target="_blank" rel="noopener noreferrer"[^>]*>(Created by Omar Osama|تم إنشاء الموقع بواسطة Omar Osama)<\/a>/.test(h)) nocredit.push(f);
     if (!is404 && (h.match(/rel="canonical"/g) || []).length !== 1) canon.push(f);
     for (const m of h.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)) JSON.parse(m[1]); }
+  ok(!nocredit.length, "creator credit (exact text, URL, new tab, noopener) in footer of every page", nocredit.slice(0, 3).join(","));
   ok(rootAbs === 0, "no href/src points outside the /RAMADAN-COLLECTION/ sub-folder", rootAbs + " found");
   ok(!broken.length, "no broken internal links in generated HTML", [...new Set(broken)].slice(0, 3).join(","));
   ok(!h1.length, "exactly one <h1> on every page", h1.slice(0, 2).join(","));

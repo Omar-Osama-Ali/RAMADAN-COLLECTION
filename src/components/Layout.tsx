@@ -217,6 +217,7 @@ export function Footer() {
       </div>
       <div className="wrap ftr__base">
         <p>© {new Date().getFullYear()} {SITE.name}. {t.footer.rights}</p>
+        <p className="ftr__credit"><a href="https://omar-osama-ali.github.io/" target="_blank" rel="noopener noreferrer" aria-label={t.footer.creditLabel}>{t.footer.credit}</a></p>
         <p className="muted">{t.footer.updated}: <time dateTime={CATALOG_UPDATED}>{upd}</time></p>
       </div>
     </footer>

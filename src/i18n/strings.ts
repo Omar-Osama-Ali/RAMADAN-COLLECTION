@@ -107,7 +107,7 @@ export const ar = {
     confirm: "يحتاج تأكيد من المتجر", updated: "آخر تحديث", draftNote: "هذه الصفحة مسودة مبنية على ما هو منشور فقط. البنود المعلّمة «يحتاج تأكيد» لم يؤكدها المتجر بعد.",
   },
   nf: { title: "الصفحة غير موجودة", text: "الرابط ده مش موجود أو اتنقل.", home: "الرجوع للرئيسية", shop: "تصفّح المتجر" },
-  footer: { nav: "روابط سريعة", cats: "الأقسام", contact: "تواصل", legal: "معلومات قانونية", rights: "جميع الحقوق محفوظة.", updated: "آخر تحديث للكتالوج", social: "حسابات التواصل الاجتماعي هتتضاف هنا لما تتوفر." },
+  footer: { nav: "روابط سريعة", cats: "الأقسام", contact: "تواصل", legal: "معلومات قانونية", rights: "جميع الحقوق محفوظة.", credit: "تم إنشاء الموقع بواسطة Omar Osama", creditLabel: "موقع Omar Osama (يفتح في تبويب جديد)", updated: "آخر تحديث للكتالوج", social: "حسابات التواصل الاجتماعي هتتضاف هنا لما تتوفر." },
   ann: { closes: "الأوردر بيتقفل", left: "المتبقي", d: "ي", h: "س", m: "د", closed: "الأوردر اتقفل", dismiss: "إخفاء الإعلان" },
   ui: { top: "للأعلى", wa: "واتساب", loading: "جاري التحميل", close: "إغلاق", egp: "ج.م", progress: "تقدّم القراءة", openMenu: "فتح القائمة", closeMenu: "إغلاق القائمة", chooseOption: "اختر" },
   seo: {
@@ -231,7 +231,7 @@ export const en: Strings = {
     confirm: "Needs business confirmation", updated: "Last updated", draftNote: "This page is a draft based only on what has been published. Items marked “Needs business confirmation” have not been confirmed by the shop yet.",
   },
   nf: { title: "Page not found", text: "This link does not exist or has moved.", home: "Back to home", shop: "Browse the shop" },
-  footer: { nav: "Quick links", cats: "Categories", contact: "Contact", legal: "Legal", rights: "All rights reserved.", updated: "Catalog last updated", social: "Social media links will appear here once they are provided." },
+  footer: { nav: "Quick links", cats: "Categories", contact: "Contact", legal: "Legal", rights: "All rights reserved.", credit: "Created by Omar Osama", creditLabel: "Created by Omar Osama (opens in a new tab)", updated: "Catalog last updated", social: "Social media links will appear here once they are provided." },
   ann: { closes: "Orders close", left: "Time left", d: "d", h: "h", m: "m", closed: "Orders are closed", dismiss: "Dismiss announcement" },
   ui: { top: "Back to top", wa: "WhatsApp", loading: "Loading", close: "Close", egp: "EGP", progress: "Reading progress", openMenu: "Open menu", closeMenu: "Close menu", chooseOption: "Choose" },
   seo: {
